@@ -442,8 +442,8 @@ func (s *session) requestFullPhoto(ctx context.Context, j photoJob) {
 	s.log.Debug().Str("photo", j.ID).Msg("Asked the phone for the full photo")
 }
 
-// downloadPhoto fetches and decrypts one photo. libgm's download takes no
-// context, so a stuck download is abandoned after a few minutes.
+// downloadPhoto fetches and decrypts one photo. The download also gets ctx, but
+// a stuck download is still abandoned after a few minutes.
 func (s *session) downloadPhoto(ctx context.Context, j photoJob) ([]byte, error) {
 	type result struct {
 		data []byte
@@ -451,7 +451,7 @@ func (s *session) downloadPhoto(ctx context.Context, j photoJob) ([]byte, error)
 	}
 	ch := make(chan result, 1)
 	go func() {
-		rc, err := s.client.DownloadMedia(j.MediaID, j.Key)
+		rc, err := s.client.DownloadMedia(ctx, j.MediaID, j.Key)
 		if err != nil {
 			ch <- result{err: err}
 			return
